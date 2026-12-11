@@ -85,6 +85,7 @@ export function LoginClient({ demoMode, personas }: LoginClientProps) {
   const harborview = personas.filter((p) => p.tenantSlug === "harborview-dx");
 
   return (
+    <div className="min-h-screen bg-[#0b1220] text-slate-100">
     <div className="mx-auto flex min-h-screen max-w-5xl items-center justify-center px-6 py-12">
       <div className="grid w-full gap-8 lg:grid-cols-2">
         <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-8">
@@ -209,6 +210,7 @@ export function LoginClient({ demoMode, personas }: LoginClientProps) {
           </div>
         )}
       </div>
+    </div>
     </div>
   );
 }

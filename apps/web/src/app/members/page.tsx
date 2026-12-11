@@ -14,37 +14,24 @@ export default async function MembersPage() {
     redirect("/login");
   }
 
-  if (!hasPermission(session.role, "members:read")) {
-    return (
-      <AppShell
-        tenantName={session.tenantName}
-        userName={session.userName}
-        userEmail={session.email}
-        role={session.role}
-      >
-        <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-6 text-sm text-amber-200">
-          Your current role (<strong>{session.role}</strong>) does not have{" "}
-          <code>members:read</code> permission. Switch to AUDITOR, ADMIN, or OWNER to inspect the team roster.
-        </div>
-      </AppShell>
-    );
-  }
-
-  const rows = await withTenantContext(
-    { tenantId: session.activeTenantId, userId: session.userId },
-    (tx) =>
-      tx
-        .select({
-          userId: organizationMembers.userId,
-          name: users.name,
-          email: users.email,
-          role: organizationMembers.role,
-        })
-        .from(organizationMembers)
-        .innerJoin(users, eq(organizationMembers.userId, users.id))
-        .where(eq(organizationMembers.tenantId, session.activeTenantId))
-        .orderBy(asc(organizationMembers.createdAt))
-  );
+  const canReadMembers = hasPermission(session.role, "members:read");
+  const rows = canReadMembers
+    ? await withTenantContext(
+        { tenantId: session.activeTenantId, userId: session.userId },
+        (tx) =>
+          tx
+            .select({
+              userId: organizationMembers.userId,
+              name: users.name,
+              email: users.email,
+              role: organizationMembers.role,
+            })
+            .from(organizationMembers)
+            .innerJoin(users, eq(organizationMembers.userId, users.id))
+            .where(eq(organizationMembers.tenantId, session.activeTenantId))
+            .orderBy(asc(organizationMembers.createdAt))
+      )
+    : [];
 
   return (
     <AppShell
@@ -52,10 +39,13 @@ export default async function MembersPage() {
       userName={session.userName}
       userEmail={session.email}
       role={session.role}
+      pageTitle="Access Control & Isolation"
     >
       <MembersClient
         initialMembers={rows}
+        tenantId={session.activeTenantId}
         actorRole={session.role}
+        canReadMembers={canReadMembers}
         canManage={hasPermission(session.role, "members:manage")}
       />
     </AppShell>

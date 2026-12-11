@@ -1,6 +1,11 @@
 import { desc } from "drizzle-orm";
 import { redirect } from "next/navigation";
-import { vendors, withTenantContext } from "@veriward/db";
+import {
+  complianceControls,
+  evidenceItems,
+  vendors,
+  withTenantContext,
+} from "@veriward/db";
 import { hasPermission } from "@veriward/rbac";
 import { AppShell } from "@/components/AppShell";
 import { getServerSession } from "@/lib/auth/session";
@@ -14,9 +19,16 @@ export default async function VendorsPage() {
     redirect("/login");
   }
 
-  const rows = await withTenantContext(
+  const data = await withTenantContext(
     { tenantId: session.activeTenantId, userId: session.userId },
-    (tx) => tx.select().from(vendors).orderBy(desc(vendors.createdAt))
+    async (tx) => {
+      const [vRows, cRows, eRows] = await Promise.all([
+        tx.select().from(vendors).orderBy(desc(vendors.createdAt)),
+        tx.select().from(complianceControls),
+        tx.select().from(evidenceItems).orderBy(desc(evidenceItems.createdAt)),
+      ]);
+      return { vRows, cRows, eRows };
+    }
   );
 
   return (
@@ -25,9 +37,12 @@ export default async function VendorsPage() {
       userName={session.userName}
       userEmail={session.email}
       role={session.role}
+      pageTitle="Vendor Compliance Matrix"
     >
       <VendorsClient
-        initialVendors={rows}
+        initialVendors={data.vRows}
+        controls={data.cRows}
+        evidence={data.eRows}
         canWrite={hasPermission(session.role, "vendors:write")}
       />
     </AppShell>

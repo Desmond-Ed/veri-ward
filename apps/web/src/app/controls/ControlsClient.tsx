@@ -48,7 +48,9 @@ export function ControlsClient({
   const [evSummary, setEvSummary] = useState("");
   const [error, setError] = useState<string | null>(null);
 
-  async function handleCreateControl(e: FormEvent<HTMLFormElement>): Promise<void> {
+  async function handleCreateControl(
+    e: FormEvent<HTMLFormElement>
+  ): Promise<void> {
     e.preventDefault();
     setError(null);
     const res = await fetch("/api/controls", {
@@ -79,7 +81,9 @@ export function ControlsClient({
     setEvidence((prev) => prev.filter((ev) => ev.controlId !== id));
   }
 
-  async function handleSubmitEvidence(e: FormEvent<HTMLFormElement>): Promise<void> {
+  async function handleSubmitEvidence(
+    e: FormEvent<HTMLFormElement>
+  ): Promise<void> {
     e.preventDefault();
     if (!selectedControlId) return;
     setError(null);
@@ -92,7 +96,10 @@ export function ControlsClient({
         summary: evSummary,
       }),
     });
-    const data = (await res.json()) as { evidence?: EvidenceRow; error?: string };
+    const data = (await res.json()) as {
+      evidence?: EvidenceRow;
+      error?: string;
+    };
     if (!res.ok || !data.evidence) {
       setError(data.error ?? "Failed to submit evidence");
       return;
@@ -112,7 +119,10 @@ export function ControlsClient({
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ status }),
     });
-    const data = (await res.json()) as { evidence?: EvidenceRow; error?: string };
+    const data = (await res.json()) as {
+      evidence?: EvidenceRow;
+      error?: string;
+    };
     if (!res.ok || !data.evidence) {
       setError(data.error ?? "Failed to review evidence");
       return;
@@ -129,16 +139,17 @@ export function ControlsClient({
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold text-white">
+        <h1 className="text-2xl font-bold tracking-tight text-slate-900">
           Controls &amp; Evidence
         </h1>
-        <p className="mt-1 text-sm text-slate-400">
-          Manage synthetic HIPAA/SOC2 controls and review submitted compliance evidence.
+        <p className="mt-1 text-xs text-slate-500">
+          Manage synthetic HIPAA/SOC 2 controls and review submitted compliance
+          evidence.
         </p>
       </div>
 
       {error && (
-        <div className="rounded-lg border border-rose-500/40 bg-rose-500/10 px-4 py-2.5 text-xs text-rose-300">
+        <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-700">
           {error}
         </div>
       )}
@@ -146,7 +157,7 @@ export function ControlsClient({
       {canWriteControls && (
         <form
           onSubmit={handleCreateControl}
-          className="grid gap-3 rounded-xl border border-slate-800 bg-slate-900/60 p-4 sm:grid-cols-4"
+          className="grid gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs sm:grid-cols-4"
         >
           <input
             type="text"
@@ -154,7 +165,7 @@ export function ControlsClient({
             placeholder="Code (e.g. HIPAA-AC-02)"
             value={code}
             onChange={(e) => setCode(e.target.value)}
-            className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white placeholder:text-slate-500 focus:border-emerald-500 focus:outline-none"
+            className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:outline-none"
           />
           <input
             type="text"
@@ -162,7 +173,7 @@ export function ControlsClient({
             placeholder="Control title"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white placeholder:text-slate-500 focus:border-emerald-500 focus:outline-none"
+            className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:outline-none"
           />
           <input
             type="text"
@@ -170,11 +181,11 @@ export function ControlsClient({
             placeholder="Framework"
             value={framework}
             onChange={(e) => setFramework(e.target.value)}
-            className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white placeholder:text-slate-500 focus:border-emerald-500 focus:outline-none"
+            className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:outline-none"
           />
           <button
             type="submit"
-            className="inline-flex items-center justify-center gap-1 rounded-lg bg-emerald-500 px-3 py-2 text-xs font-semibold text-slate-950 hover:bg-emerald-400"
+            className="inline-flex items-center justify-center gap-1 rounded-lg bg-indigo-600 px-3 py-2 text-xs font-semibold text-white shadow-xs hover:bg-indigo-500"
           >
             <Plus className="h-3.5 w-3.5" />
             Add Control
@@ -183,33 +194,41 @@ export function ControlsClient({
       )}
 
       <div className="grid gap-6 lg:grid-cols-3">
-        <div className="space-y-2 lg:col-span-2">
+        <div className="space-y-2.5 lg:col-span-2">
           {controls.map((c) => {
             const active = c.id === selectedControlId;
             return (
               <div
                 key={c.id}
                 onClick={() => setSelectedControlId(c.id)}
-                className={`cursor-pointer rounded-xl border p-4 transition ${
+                className={`cursor-pointer rounded-xl border bg-white p-4 shadow-2xs transition ${
                   active
-                    ? "border-emerald-500/50 bg-slate-900"
-                    : "border-slate-800 bg-slate-900/50 hover:border-slate-700"
+                    ? "border-indigo-400 ring-1 ring-indigo-200"
+                    : "border-slate-200 hover:border-slate-300"
                 }`}
               >
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <div className="flex items-center gap-2">
-                      <span className="font-mono text-xs font-semibold text-emerald-300">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-mono text-xs font-bold text-indigo-600">
                         {c.code}
                       </span>
-                      <span className="rounded bg-slate-800 px-2 py-0.5 text-[10px] text-slate-300">
+                      <span className="rounded bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600">
                         {c.framework}
                       </span>
-                      <span className="rounded bg-slate-800 px-2 py-0.5 text-[10px] text-amber-300">
+                      <span
+                        className={`rounded px-2 py-0.5 text-[10px] font-semibold ${
+                          c.status === "COMPLIANT"
+                            ? "bg-emerald-50 text-emerald-700"
+                            : c.status === "NON_COMPLIANT"
+                              ? "bg-rose-50 text-rose-700"
+                              : "bg-amber-50 text-amber-700"
+                        }`}
+                      >
                         {c.status}
                       </span>
                     </div>
-                    <p className="mt-1.5 text-sm font-medium text-white">
+                    <p className="mt-1.5 text-sm font-semibold text-slate-900">
                       {c.title}
                     </p>
                   </div>
@@ -220,7 +239,7 @@ export function ControlsClient({
                         e.stopPropagation();
                         handleDeleteControl(c.id);
                       }}
-                      className="rounded border border-slate-700 p-1.5 text-slate-400 hover:border-rose-500/40 hover:text-rose-300"
+                      className="rounded border border-slate-200 p-1.5 text-slate-400 hover:border-rose-300 hover:text-rose-600"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
@@ -231,11 +250,11 @@ export function ControlsClient({
           })}
         </div>
 
-        <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-5">
-          <h2 className="text-sm font-semibold text-white">
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs">
+          <h2 className="text-sm font-bold text-slate-900">
             Evidence Checklist
           </h2>
-          <p className="mt-1 text-xs text-slate-400">
+          <p className="mt-1 text-xs text-slate-500">
             {controlEvidence.length} item(s) attached to selected control
           </p>
 
@@ -243,29 +262,31 @@ export function ControlsClient({
             {controlEvidence.map((ev) => (
               <div
                 key={ev.id}
-                className="rounded-lg border border-slate-800 bg-slate-950/80 p-3"
+                className="rounded-xl border border-slate-200 bg-slate-50/70 p-3"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <p className="text-xs font-semibold text-white">{ev.title}</p>
+                  <p className="text-xs font-semibold text-slate-900">
+                    {ev.title}
+                  </p>
                   <span
                     className={`rounded px-1.5 py-0.5 text-[10px] font-semibold ${
                       ev.status === "APPROVED"
-                        ? "bg-emerald-500/15 text-emerald-300"
+                        ? "bg-emerald-100 text-emerald-700"
                         : ev.status === "REJECTED"
-                          ? "bg-rose-500/15 text-rose-300"
-                          : "bg-amber-500/15 text-amber-300"
+                          ? "bg-rose-100 text-rose-700"
+                          : "bg-amber-100 text-amber-700"
                     }`}
                   >
                     {ev.status}
                   </span>
                 </div>
-                <p className="mt-1 text-[11px] text-slate-400">{ev.summary}</p>
+                <p className="mt-1 text-[11px] text-slate-600">{ev.summary}</p>
                 {canReviewEvidence && ev.status === "PENDING" && (
                   <div className="mt-2.5 flex gap-2">
                     <button
                       type="button"
                       onClick={() => handleReviewEvidence(ev.id, "APPROVED")}
-                      className="inline-flex items-center gap-1 rounded bg-emerald-500/20 px-2 py-1 text-[11px] font-medium text-emerald-300 hover:bg-emerald-500/30"
+                      className="inline-flex items-center gap-1 rounded-md bg-emerald-600 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-emerald-500"
                     >
                       <Check className="h-3 w-3" />
                       Approve
@@ -273,7 +294,7 @@ export function ControlsClient({
                     <button
                       type="button"
                       onClick={() => handleReviewEvidence(ev.id, "REJECTED")}
-                      className="inline-flex items-center gap-1 rounded bg-rose-500/20 px-2 py-1 text-[11px] font-medium text-rose-300 hover:bg-rose-500/30"
+                      className="inline-flex items-center gap-1 rounded-md border border-rose-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-rose-600 hover:bg-rose-50"
                     >
                       <X className="h-3 w-3" />
                       Reject
@@ -285,15 +306,20 @@ export function ControlsClient({
           </div>
 
           {canSubmitEvidence && selectedControlId && (
-            <form onSubmit={handleSubmitEvidence} className="mt-5 space-y-2.5 border-t border-slate-800 pt-4">
-              <p className="text-xs font-medium text-slate-300">Submit Evidence</p>
+            <form
+              onSubmit={handleSubmitEvidence}
+              className="mt-5 space-y-2.5 border-t border-slate-100 pt-4"
+            >
+              <p className="text-xs font-semibold text-slate-700">
+                Submit Evidence
+              </p>
               <input
                 type="text"
                 required
                 placeholder="Evidence title"
                 value={evTitle}
                 onChange={(e) => setEvTitle(e.target.value)}
-                className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white placeholder:text-slate-500 focus:border-emerald-500 focus:outline-none"
+                className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:outline-none"
               />
               <textarea
                 required
@@ -301,11 +327,11 @@ export function ControlsClient({
                 placeholder="Synthetic attestation summary"
                 value={evSummary}
                 onChange={(e) => setEvSummary(e.target.value)}
-                className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white placeholder:text-slate-500 focus:border-emerald-500 focus:outline-none"
+                className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:outline-none"
               />
               <button
                 type="submit"
-                className="w-full rounded-lg bg-sky-500 px-3 py-2 text-xs font-semibold text-slate-950 hover:bg-sky-400"
+                className="w-full rounded-lg bg-indigo-600 px-3 py-2 text-xs font-semibold text-white hover:bg-indigo-500"
               >
                 Submit for Review
               </button>

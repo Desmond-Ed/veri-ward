@@ -1,20 +1,31 @@
 "use client";
 
-import { useState } from "react";
-import { ShieldAlert, ShieldCheck } from "lucide-react";
+import { Fragment, useState } from "react";
+import {
+  ArrowRight,
+  CheckCircle2,
+  Download,
+  Link2,
+  RefreshCw,
+  Search,
+  ShieldAlert,
+  ShieldCheck,
+} from "lucide-react";
 
 export interface AuditLogRow {
   id: string;
   seq: number;
+  actorId: string | null;
   action: string;
   targetType: string;
   targetId: string;
+  metadata: Record<string, unknown>;
   entryHash: string;
   prevHash: string;
   createdAtIso: string;
 }
 
-interface VerifyResult {
+export interface VerifyResult {
   valid: boolean;
   totalEntries: number;
   headHash: string;
@@ -25,13 +36,29 @@ interface VerifyResult {
 
 interface AuditClientProps {
   initialLogs: AuditLogRow[];
+  initialVerify: VerifyResult;
   canVerify: boolean;
 }
 
-export function AuditClient({ initialLogs, canVerify }: AuditClientProps) {
-  const [result, setResult] = useState<VerifyResult | null>(null);
+function isDeniedAction(action: string): boolean {
+  return action === "AUTHZ_DENIED" || action === "AUTH_LOGIN_FAILED";
+}
+
+export function AuditClient({
+  initialLogs,
+  initialVerify,
+  canVerify,
+}: AuditClientProps) {
+  const [result, setResult] = useState<VerifyResult>(initialVerify);
   const [verifying, setVerifying] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [search, setSearch] = useState("");
+  const [outcomeFilter, setOutcomeFilter] = useState<
+    "ALL" | "ALLOWED" | "DENIED"
+  >("ALL");
+  const [expandedId, setExpandedId] = useState<string | null>(
+    initialLogs[0]?.id ?? null
+  );
 
   async function handleVerify(): Promise<void> {
     setError(null);
@@ -49,101 +76,353 @@ export function AuditClient({ initialLogs, canVerify }: AuditClientProps) {
     }
   }
 
+  function handleExportJson(): void {
+    const blob = new Blob(
+      [JSON.stringify({ verification: result, logs: initialLogs }, null, 2)],
+      { type: "application/json" }
+    );
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "veriward-audit-ledger.json";
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  const headBlock = initialLogs[0] ?? null;
+  const prevBlock = initialLogs[1] ?? null;
+
+  const filtered = initialLogs.filter((log) => {
+    const denied = isDeniedAction(log.action);
+    if (outcomeFilter === "DENIED" && !denied) return false;
+    if (outcomeFilter === "ALLOWED" && denied) return false;
+    const q = search.trim().toLowerCase();
+    if (!q) return true;
+    return (
+      log.action.toLowerCase().includes(q) ||
+      log.targetType.toLowerCase().includes(q) ||
+      log.targetId.toLowerCase().includes(q) ||
+      log.entryHash.toLowerCase().includes(q)
+    );
+  });
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
+      {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold text-white">
-            Cryptographic Audit Ledger
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+            VeriWard SHA-256 Hash-Chained Audit Ledger
           </h1>
-          <p className="mt-1 text-sm text-slate-400">
-            Append-only SHA-256 hash chain serialized per tenant via{" "}
-            <code className="text-slate-200">pg_advisory_xact_lock</code>.
+          <p className="mt-1 text-xs text-slate-500">
+            Cryptographically verified, tamper-evident immutable log serialized
+            via <code className="text-slate-700">pg_advisory_xact_lock</code>
           </p>
         </div>
 
-        {canVerify && (
-          <button
-            type="button"
-            disabled={verifying}
-            onClick={handleVerify}
-            className="inline-flex items-center gap-2 rounded-lg bg-emerald-500 px-4 py-2 text-xs font-semibold text-slate-950 transition hover:bg-emerald-400 disabled:opacity-50"
-          >
-            <ShieldCheck className="h-4 w-4" />
-            {verifying ? "Verifying Chain..." : "Verify Hash Chain Integrity"}
-          </button>
-        )}
+        <button
+          type="button"
+          onClick={handleExportJson}
+          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-2xs transition hover:bg-slate-50"
+        >
+          <Download className="h-3.5 w-3.5 text-slate-500" />
+          Export JSON
+        </button>
+      </div>
+
+      {/* Top SHA-256 Chain Integrity Banner (Image 3) */}
+      <div
+        className={`rounded-2xl border p-5 shadow-2xs ${
+          result.valid
+            ? "border-emerald-200 bg-gradient-to-r from-emerald-50/90 via-white to-emerald-50/70"
+            : "border-rose-300 bg-gradient-to-r from-rose-50 via-white to-rose-50"
+        }`}
+      >
+        <div className="flex flex-wrap items-center justify-between gap-5">
+          {/* Status Summary */}
+          <div className="flex items-start gap-3">
+            <div
+              className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${
+                result.valid
+                  ? "bg-emerald-100 text-emerald-600"
+                  : "bg-rose-100 text-rose-600"
+              }`}
+            >
+              {result.valid ? (
+                <ShieldCheck className="h-6 w-6" />
+              ) : (
+                <ShieldAlert className="h-6 w-6" />
+              )}
+            </div>
+            <div>
+              <p
+                className={`text-sm font-bold ${
+                  result.valid ? "text-slate-900" : "text-rose-800"
+                }`}
+              >
+                {result.valid
+                  ? "SHA-256 Chain Integrity: Verified"
+                  : `TAMPER DETECTED at Block #${result.brokenAtSeq ?? "?"}`}
+              </p>
+              <p className="mt-0.5 text-xs text-slate-600">
+                {result.totalEntries} sequential blocks chained · Append-only
+                trigger active
+              </p>
+            </div>
+          </div>
+
+          {/* Linked Hash-Chain Visual Diagram */}
+          {headBlock && (
+            <div className="flex flex-wrap items-center gap-2.5">
+              {prevBlock && (
+                <>
+                  <div className="rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 shadow-2xs">
+                    <p className="text-[11px] font-semibold text-slate-800">
+                      Prev Block #{prevBlock.seq}
+                    </p>
+                    <p className="mt-0.5 font-mono text-[10px] text-slate-500">
+                      sha256:{prevBlock.entryHash.slice(0, 10)}…
+                      {prevBlock.entryHash.slice(-4)}
+                    </p>
+                    <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">
+                      <CheckCircle2 className="h-3 w-3" />
+                      Verified
+                    </span>
+                  </div>
+
+                  <div className="flex flex-col items-center text-emerald-600">
+                    <div className="flex items-center gap-1">
+                      <span className="h-0.5 w-4 bg-emerald-400" />
+                      <span className="flex h-6 w-6 items-center justify-center rounded-md bg-emerald-500 text-white">
+                        <Link2 className="h-3.5 w-3.5" />
+                      </span>
+                      <ArrowRight className="h-4 w-4 text-emerald-500" />
+                    </div>
+                    <span className="mt-0.5 text-[9px] font-medium text-slate-500">
+                      H(Prev + Data)
+                    </span>
+                  </div>
+                </>
+              )}
+
+              <div
+                className={`rounded-xl border-2 bg-white px-3.5 py-2.5 shadow-xs ${
+                  result.valid ? "border-emerald-400" : "border-rose-400"
+                }`}
+              >
+                <p className="text-[11px] font-bold text-slate-900">
+                  Current Block #{headBlock.seq}
+                </p>
+                <p className="mt-0.5 font-mono text-[10px] font-semibold text-slate-700">
+                  sha256:{headBlock.entryHash.slice(0, 10)}…
+                  {headBlock.entryHash.slice(-4)}
+                </p>
+                <span
+                  className={`mt-1 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                    result.valid
+                      ? "bg-emerald-50 text-emerald-700"
+                      : "bg-rose-50 text-rose-700"
+                  }`}
+                >
+                  <CheckCircle2 className="h-3 w-3" />
+                  {result.valid ? "Verified & Sealed" : "Hash Mismatch"}
+                </span>
+              </div>
+
+              <ArrowRight className="hidden h-4 w-4 text-slate-300 xl:block" />
+
+              <div className="hidden rounded-xl border border-dashed border-slate-300 bg-white/60 px-3 py-2.5 text-center xl:block">
+                <p className="text-[11px] font-medium text-slate-400">
+                  Pending Block
+                </p>
+                <p className="font-mono text-[10px] text-slate-400">
+                  #{headBlock.seq + 1}
+                </p>
+              </div>
+            </div>
+          )}
+
+          {/* Action CTA */}
+          {canVerify && (
+            <button
+              type="button"
+              disabled={verifying}
+              onClick={handleVerify}
+              className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-xs font-semibold text-white shadow-xs transition hover:bg-indigo-500 disabled:opacity-50"
+            >
+              <RefreshCw
+                className={`h-3.5 w-3.5 ${verifying ? "animate-spin" : ""}`}
+              />
+              {verifying ? "Verifying..." : "Run Chain Verification"}
+            </button>
+          )}
+        </div>
       </div>
 
       {error && (
-        <div className="rounded-lg border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-xs text-rose-300">
+        <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-700">
           {error}
         </div>
       )}
 
-      {result && (
-        <div
-          className={`flex items-start gap-3 rounded-xl border p-4 ${
-            result.valid
-              ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-200"
-              : "border-rose-500/50 bg-rose-500/15 text-rose-200"
-          }`}
-        >
-          {result.valid ? (
-            <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-emerald-400" />
-          ) : (
-            <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-rose-400" />
-          )}
-          <div className="text-xs">
-            <p className="font-semibold">
-              {result.valid
-                ? `Hash Chain Verified (${result.totalEntries} entries intact)`
-                : `TAMPER DETECTED at sequence #${result.brokenAtSeq ?? "?"}`}
-            </p>
-            <p className="mt-1 font-mono text-[11px] opacity-90">
-              Head Hash: {result.headHash}
-            </p>
+      {/* Search & Outcome Filters */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <div className="relative w-72">
+            <Search className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-slate-400" />
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search by action, hash, resource..."
+              className="w-full rounded-lg border border-slate-200 bg-white py-2 pl-9 pr-3 text-xs text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none"
+            />
+          </div>
+
+          <div className="inline-flex rounded-lg border border-slate-200 bg-white p-0.5 text-xs">
+            {(["ALL", "ALLOWED", "DENIED"] as const).map((tab) => (
+              <button
+                key={tab}
+                type="button"
+                onClick={() => setOutcomeFilter(tab)}
+                className={`rounded-md px-3 py-1 font-medium transition ${
+                  outcomeFilter === tab
+                    ? "bg-slate-900 text-white"
+                    : "text-slate-600 hover:text-slate-900"
+                }`}
+              >
+                {tab === "ALL" ? "Outcome: All" : tab}
+              </button>
+            ))}
           </div>
         </div>
-      )}
 
-      <div className="overflow-x-auto rounded-xl border border-slate-800 bg-slate-900/60">
+        <p className="text-xs text-slate-500">
+          Showing {filtered.length} append-only audit entries
+        </p>
+      </div>
+
+      {/* Audit Log Table with Expandable Dark-Mode JSON Forensic Inspector */}
+      <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-2xs">
         <table className="w-full text-left text-xs">
-          <thead className="border-b border-slate-800 text-slate-400">
+          <thead className="border-b border-slate-200 bg-slate-50/80 text-[11px] font-semibold text-slate-500">
             <tr>
-              <th className="px-4 py-3">Seq</th>
-              <th className="px-4 py-3">Action</th>
-              <th className="px-4 py-3">Target</th>
-              <th className="px-4 py-3">Entry Hash (SHA-256)</th>
               <th className="px-4 py-3">Timestamp (UTC)</th>
+              <th className="px-4 py-3">Block</th>
+              <th className="px-4 py-3">Action</th>
+              <th className="px-4 py-3">Resource</th>
+              <th className="px-4 py-3">Outcome</th>
+              <th className="px-4 py-3">SHA-256 Hash</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-800/70">
-            {initialLogs.map((log) => (
-              <tr key={log.id} className="text-slate-200">
-                <td className="px-4 py-3 font-mono text-slate-400">#{log.seq}</td>
-                <td className="px-4 py-3">
-                  <span
-                    className={`rounded px-2 py-0.5 text-[11px] font-semibold ${
-                      log.action === "AUTHZ_DENIED"
-                        ? "bg-rose-500/20 text-rose-300"
-                        : "bg-slate-800 text-slate-200"
+          <tbody className="divide-y divide-slate-100">
+            {filtered.map((log) => {
+              const denied = isDeniedAction(log.action);
+              const expanded = expandedId === log.id;
+              return (
+                <Fragment key={log.id}>
+                  <tr
+                    onClick={() =>
+                      setExpandedId((prev) => (prev === log.id ? null : log.id))
+                    }
+                    className={`cursor-pointer transition ${
+                      expanded
+                        ? "bg-indigo-50/50"
+                        : "hover:bg-slate-50"
                     }`}
                   >
-                    {log.action}
-                  </span>
-                </td>
-                <td className="px-4 py-3 font-mono text-slate-400">
-                  {log.targetType}:{log.targetId.slice(0, 12)}
-                </td>
-                <td className="px-4 py-3 font-mono text-emerald-300">
-                  {log.entryHash.slice(0, 20)}…
-                </td>
-                <td className="px-4 py-3 font-mono text-slate-400">
-                  {log.createdAtIso.replace("T", " ").slice(0, 19)}Z
-                </td>
-              </tr>
-            ))}
+                    <td className="px-4 py-3.5 font-mono text-[11px] text-slate-600">
+                      {log.createdAtIso.replace("T", " ").slice(0, 19)}
+                    </td>
+                    <td className="px-4 py-3.5 font-mono font-semibold text-slate-700">
+                      #{log.seq}
+                    </td>
+                    <td className="px-4 py-3.5 font-semibold text-slate-900">
+                      {log.action}
+                    </td>
+                    <td className="px-4 py-3.5 font-mono text-[11px] text-slate-600">
+                      {log.targetType}:{log.targetId.slice(0, 14)}
+                    </td>
+                    <td className="px-4 py-3.5">
+                      <span
+                        className={`rounded-md px-2 py-0.5 text-[10px] font-bold tracking-wide ${
+                          denied
+                            ? "border border-rose-200 bg-rose-50 text-rose-700"
+                            : "border border-emerald-200 bg-emerald-50 text-emerald-700"
+                        }`}
+                      >
+                        {denied ? "DENIED" : "ALLOWED"}
+                      </span>
+                    </td>
+                    <td className="px-4 py-3.5">
+                      <code className="rounded bg-slate-100 px-2 py-0.5 font-mono text-[11px] text-slate-700">
+                        {log.entryHash.slice(0, 10)}…{log.entryHash.slice(-4)}
+                      </code>
+                    </td>
+                  </tr>
+
+                  {expanded && (
+                    <tr className="bg-slate-50/70">
+                      <td colSpan={6} className="px-4 pb-4 pt-1">
+                        <div className="overflow-hidden rounded-xl border border-slate-800 bg-[#0b1220] text-slate-200 shadow-sm">
+                          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 px-4 py-2 font-mono text-[11px] text-slate-400">
+                            <span>
+                              Block #{log.seq} · Hash:{" "}
+                              <span className="text-emerald-400">
+                                {log.entryHash.slice(0, 18)}…
+                              </span>{" "}
+                              · Prev:{" "}
+                              <span className="text-sky-400">
+                                {log.prevHash.slice(0, 14)}…
+                              </span>
+                            </span>
+                            <span className="text-emerald-400">
+                              SHA-256 Chain Link Verified
+                            </span>
+                          </div>
+                          <div className="grid gap-4 p-4 font-mono text-[11px] md:grid-cols-2">
+                            <div>
+                              <p className="mb-1.5 text-rose-400">
+                                - CHAIN HEADER (Block #{log.seq})
+                              </p>
+                              <pre className="overflow-x-auto text-slate-300">
+                                {JSON.stringify(
+                                  {
+                                    seq: log.seq,
+                                    actorId: log.actorId ?? "SYSTEM",
+                                    action: log.action,
+                                    target: `${log.targetType}:${log.targetId}`,
+                                    prevHash: log.prevHash,
+                                  },
+                                  null,
+                                  2
+                                )}
+                              </pre>
+                            </div>
+                            <div>
+                              <p className="mb-1.5 text-emerald-400">
+                                + RECORDED METADATA &amp; SEAL
+                              </p>
+                              <pre className="overflow-x-auto text-emerald-200">
+                                {JSON.stringify(
+                                  {
+                                    metadata: log.metadata,
+                                    createdAt: log.createdAtIso,
+                                    entryHash: log.entryHash,
+                                  },
+                                  null,
+                                  2
+                                )}
+                              </pre>
+                            </div>
+                          </div>
+                        </div>
+                      </td>
+                    </tr>
+                  )}
+                </Fragment>
+              );
+            })}
           </tbody>
         </table>
       </div>

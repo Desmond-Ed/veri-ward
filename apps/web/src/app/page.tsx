@@ -10,6 +10,7 @@ export default async function HomePage() {
   }
 
   return (
+    <div className="min-h-screen bg-[#0b1220] text-slate-100">
     <main className="mx-auto flex min-h-screen max-w-4xl flex-col items-center justify-center px-6 text-center">
       <span className="mb-4 inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-1 text-xs font-medium text-emerald-300">
         <ShieldCheck className="h-3.5 w-3.5" />
@@ -58,5 +59,6 @@ export default async function HomePage() {
         </div>
       </div>
     </main>
+    </div>
   );
 }

@@ -14,8 +14,13 @@ rules:
   - id: veriward-no-session-level-set
     pattern-regex: "(?i)SET\\s+app\\.current_tenant_id"
     message: "Never use session-level SET for tenant context; use transaction-scoped set_config(..., true) inside withTenantContext()."
-    languages: [typescript, sql]
+    languages: [regex]
     severity: ERROR
+    paths:
+      include:
+        - apps/**
+        - packages/**
+        - tests/**
 
   - id: veriward-no-sql-raw-in-api
     pattern: sql.raw(...)

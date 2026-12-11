@@ -1,0 +1,33 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: veriward-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: veriward
+      POSTGRES_USER: veriward_migrator
+      POSTGRES_PASSWORD: veriward_migrator_dev
+    ports:
+      - "5433:5432"
+    volumes:
+      - veriward_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U veriward_migrator -d veriward"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: veriward-redis
+    restart: unless-stopped
+    ports:
+      - "${REDIS_PORT:-6381}:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  veriward_pgdata:

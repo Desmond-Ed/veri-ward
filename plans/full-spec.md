@@ -15,6 +15,7 @@
 | **DevSecOps & CI** | GitHub Actions (public repo), Vitest, CodeQL, Semgrep CE, Gitleaks, Dependabot | $0 on public GitHub repositories |
 
 ### Hard Security Invariants (Non-Negotiable)
+
 1. **Strict DB Role Split:** `DATABASE_MIGRATOR_URL` (`veriward_migrator`) is used **only** for migrations, seeding, and the `SEC-04` tamper test harness. `apps/web` MUST use `DATABASE_APP_URL` (`veriward_app`: `NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS`) exclusively.
 2. **Transaction-Scoped Isolation:** Every query on tenant tables (`vendors`, `compliance_controls`, `evidence_items`, `audit_logs`) MUST run inside `withTenantContext({ tenantId, userId }, async (tx) => ...)` using `set_config(..., true)` (`LOCAL` to transaction). Never call session-level `SET`.
 3. **Server-Resolved Identity & Role:** Resolve `userId` strictly from the verified Better Auth session and `role` strictly from `organization_members` in Postgres. Never trust `tenant_id`, `user_id`, or `role` from request payloads.

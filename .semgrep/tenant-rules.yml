@@ -1,0 +1,27 @@
+rules:
+  - id: veriward-no-migrator-url-in-web
+    patterns:
+      - pattern-either:
+          - pattern: process.env.DATABASE_MIGRATOR_URL
+          - pattern: migratorDb
+    message: "apps/web must never reference DATABASE_MIGRATOR_URL or migratorDb. Use withTenantContext() with veriward_app."
+    languages: [typescript]
+    severity: ERROR
+    paths:
+      include:
+        - apps/web/**
+
+  - id: veriward-no-session-level-set
+    pattern-regex: "(?i)SET\\s+app\\.current_tenant_id"
+    message: "Never use session-level SET for tenant context; use transaction-scoped set_config(..., true) inside withTenantContext()."
+    languages: [typescript, sql]
+    severity: ERROR
+
+  - id: veriward-no-sql-raw-in-api
+    pattern: sql.raw(...)
+    message: "Avoid sql.raw() in API routes; use parameterized Drizzle queries exclusively."
+    languages: [typescript]
+    severity: ERROR
+    paths:
+      include:
+        - apps/web/src/app/api/**

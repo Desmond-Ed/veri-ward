@@ -6,6 +6,7 @@ import {
   CheckCircle2,
   Lock,
   Play,
+  RotateCcw,
   Search,
   ShieldAlert,
   ShieldCheck,
@@ -233,9 +234,9 @@ export function MembersClient({
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-            VeriWard Anti-Escalation RBAC &amp; Tenant Isolation
+            Anti-Escalation RBAC &amp; Tenant Isolation
           </h1>
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="mt-1 text-xs text-slate-600">
             Tenant-scoped role permissions with cryptographic boundary
             protection and anti-escalation enforcement.
           </p>
@@ -243,19 +244,25 @@ export function MembersClient({
 
         <Link
           href="/audit"
-          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-2xs hover:bg-slate-50"
+          className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-2xs transition hover:bg-slate-50"
         >
           View Audit Log
         </Link>
       </div>
 
       {error && (
-        <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-700">
+        <div
+          role="alert"
+          className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-800"
+        >
           {error}
         </div>
       )}
       {notice && (
-        <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-medium text-emerald-800">
+        <div
+          role="status"
+          className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-medium text-emerald-900"
+        >
           {notice}
         </div>
       )}
@@ -263,129 +270,170 @@ export function MembersClient({
       {/* Main 12-Col Layout */}
       <div className="grid gap-6 lg:grid-cols-12">
         {/* Left 8 Cols: Anti-Escalation RBAC Matrix + Live Roster */}
-        <div className="space-y-6 lg:col-span-8">
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs">
+        <div className="min-w-0 space-y-6 lg:col-span-8">
+          <section
+            aria-labelledby="rbac-matrix-heading"
+            className="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs sm:p-6"
+          >
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h2 className="text-base font-bold text-slate-900">
+                <h2
+                  id="rbac-matrix-heading"
+                  className="text-base font-bold text-slate-900"
+                >
                   Anti-Escalation RBAC Matrix
                 </h2>
-                <p className="mt-0.5 text-xs text-slate-500">
+                <p className="mt-0.5 text-xs text-slate-600">
                   Immutable server-side matrix enforced by{" "}
-                  <code className="text-slate-700">@veriward/rbac</code>
+                  <code className="font-mono text-slate-800">@veriward/rbac</code>
                 </p>
               </div>
               <span className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700">
-                <Lock className="h-3.5 w-3.5 text-emerald-600" />
+                <Lock className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
                 Core Rules Locked
               </span>
             </div>
 
             <div className="relative mt-4 max-w-xs">
-              <Search className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-slate-400" />
+              <Search
+                className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-500"
+                aria-hidden="true"
+              />
               <input
-                type="text"
+                type="search"
+                aria-label="Search permissions"
                 value={permSearch}
                 onChange={(e) => setPermSearch(e.target.value)}
-                placeholder="Search permissions..."
-                className="w-full rounded-lg border border-slate-200 bg-slate-50 py-2 pl-9 pr-3 text-xs text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:outline-none"
+                placeholder="Search permissions…"
+                className="min-h-9 w-full rounded-lg border border-slate-200 bg-slate-50 py-2 pl-9 pr-3 text-xs text-slate-900 placeholder:text-slate-500 focus:border-indigo-500 focus:bg-white"
               />
             </div>
 
-            <div className="mt-4 overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead className="border-b border-slate-200 text-[11px] font-semibold text-slate-500">
-                  <tr>
-                    <th className="pb-3 pr-4">Granular Permissions</th>
-                    {ROLES.map((r) => (
-                      <th key={r} className="px-2 pb-3 text-center">
-                        {r}
+            {visibleRows.length === 0 ? (
+              <div className="mt-4 rounded-xl border border-dashed border-slate-200 p-6 text-center">
+                <p className="text-xs font-semibold text-slate-800">
+                  No permissions match &ldquo;{permSearch}&rdquo;
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setPermSearch("")}
+                  className="mt-3 inline-flex min-h-8 items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                  Clear search
+                </button>
+              </div>
+            ) : (
+              <div className="mt-4 overflow-x-auto">
+                <table className="w-full min-w-[540px] text-left text-xs">
+                  <thead className="border-b border-slate-200 text-[11px] font-semibold text-slate-600">
+                    <tr>
+                      <th scope="col" className="pb-3 pr-4">
+                        Granular Permissions
                       </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {visibleRows.map((row) => (
-                    <tr key={row.key}>
-                      <td className="py-4 pr-4">
-                        <p className="font-semibold text-slate-900">
-                          {row.label}
-                        </p>
-                        <p className="mt-0.5 text-[11px] text-slate-500">
-                          {row.description}
-                        </p>
-                      </td>
-                      {ROLES.map((role) => {
-                        const enabled = isCellEnabled(row, role);
-                        const isLocked = row.lockedFor?.includes(role);
-                        const isEscalation =
-                          row.escalationProtectedFor?.includes(role);
-                        return (
-                          <td key={role} className="px-2 py-4 text-center">
-                            <div className="flex flex-col items-center gap-1.5">
-                              <span
-                                aria-label={`${row.label} for ${role}: ${enabled ? "enabled" : "disabled"}`}
-                                className={`inline-flex h-5 w-9 items-center rounded-full p-0.5 ${
-                                  enabled
-                                    ? "justify-end bg-emerald-500"
-                                    : "justify-start bg-slate-300"
-                                }`}
-                              >
-                                <span className="h-4 w-4 rounded-full bg-white shadow-2xs" />
-                              </span>
-                              {isLocked && (
-                                <span className="inline-flex items-center gap-0.5 rounded bg-emerald-50 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-700">
-                                  <Lock className="h-2.5 w-2.5" />
-                                  Locked
-                                </span>
-                              )}
-                              {isEscalation && (
-                                <span className="inline-flex items-center gap-0.5 rounded bg-amber-50 px-1.5 py-0.5 text-[10px] font-semibold text-amber-800 ring-1 ring-amber-200">
-                                  <Lock className="h-2.5 w-2.5" />
-                                  Escalation Protected
-                                </span>
-                              )}
-                            </div>
-                          </td>
-                        );
-                      })}
+                      {ROLES.map((r) => (
+                        <th scope="col" key={r} className="px-2 pb-3 text-center">
+                          {r}
+                        </th>
+                      ))}
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {visibleRows.map((row) => (
+                      <tr key={row.key}>
+                        <td className="py-4 pr-4">
+                          <p className="font-semibold text-slate-900">
+                            {row.label}
+                          </p>
+                          <p className="mt-0.5 text-[11px] text-slate-600">
+                            {row.description}
+                          </p>
+                        </td>
+                        {ROLES.map((role) => {
+                          const enabled = isCellEnabled(row, role);
+                          const isLocked = row.lockedFor?.includes(role);
+                          const isEscalation =
+                            row.escalationProtectedFor?.includes(role);
+                          return (
+                            <td key={role} className="px-2 py-4 text-center">
+                              <div className="flex flex-col items-center gap-1.5">
+                                <span
+                                  aria-label={`${row.label} for ${role}: ${enabled ? "enabled" : "disabled"}`}
+                                  className={`inline-flex h-5 w-9 items-center rounded-full p-0.5 ${
+                                    enabled
+                                      ? "justify-end bg-emerald-600"
+                                      : "justify-start bg-slate-300"
+                                  }`}
+                                >
+                                  <span className="h-4 w-4 rounded-full bg-white shadow-2xs" />
+                                </span>
+                                {isLocked && (
+                                  <span className="inline-flex items-center gap-0.5 rounded bg-emerald-50 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-800">
+                                    <Lock className="h-2.5 w-2.5" aria-hidden="true" />
+                                    Locked
+                                  </span>
+                                )}
+                                {isEscalation && (
+                                  <span className="inline-flex items-center gap-0.5 rounded bg-amber-50 px-1.5 py-0.5 text-[10px] font-semibold text-amber-900 ring-1 ring-amber-200">
+                                    <Lock className="h-2.5 w-2.5" aria-hidden="true" />
+                                    Protected
+                                  </span>
+                                )}
+                              </div>
+                            </td>
+                          );
+                        })}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
 
-            <div className="mt-4 rounded-lg bg-slate-100 px-3.5 py-2 text-[11px] font-medium text-slate-600">
+            <div className="mt-4 rounded-lg bg-slate-100 px-3.5 py-2.5 text-xs font-medium text-slate-700">
               Anti-Escalation Lock Active: Admins cannot elevate self or others
               to OWNER, and the last remaining OWNER can never be demoted.
             </div>
-          </div>
+          </section>
 
           {/* Active Team Roster */}
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs">
-            <div className="flex items-center justify-between">
-              <h2 className="text-base font-bold text-slate-900">
+          <section
+            aria-labelledby="roster-heading"
+            className="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs sm:p-6"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2
+                id="roster-heading"
+                className="text-base font-bold text-slate-900"
+              >
                 Active Tenant Members
               </h2>
-              <span className="rounded-md bg-slate-100 px-2.5 py-1 text-[11px] font-semibold text-slate-700">
+              <span className="rounded-md bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700">
                 Your Role: {actorRole}
               </span>
             </div>
 
             {!canReadMembers ? (
-              <p className="mt-4 rounded-lg border border-amber-200 bg-amber-50 p-4 text-xs text-amber-800">
+              <p className="mt-4 rounded-lg border border-amber-200 bg-amber-50 p-4 text-xs text-amber-900">
                 Your current role (<strong>{actorRole}</strong>) does not have{" "}
-                <code>members:read</code> permission. Switch to AUDITOR, ADMIN,
-                or OWNER in the top bar to inspect or manage members.
+                <code className="font-mono">members:read</code> permission.
+                Switch to AUDITOR, ADMIN, or OWNER in the top bar to inspect or
+                manage members.
               </p>
             ) : (
               <div className="mt-4 overflow-x-auto">
-                <table className="w-full text-left text-xs">
-                  <thead className="border-b border-slate-200 text-[11px] font-semibold text-slate-500">
+                <table className="w-full min-w-[460px] text-left text-xs">
+                  <thead className="border-b border-slate-200 text-[11px] font-semibold text-slate-600">
                     <tr>
-                      <th className="pb-2.5 pr-4">Member</th>
-                      <th className="pb-2.5 pr-4">Email</th>
-                      <th className="pb-2.5">Assigned Role</th>
+                      <th scope="col" className="pb-2.5 pr-4">
+                        Member
+                      </th>
+                      <th scope="col" className="pb-2.5 pr-4">
+                        Email
+                      </th>
+                      <th scope="col" className="pb-2.5">
+                        Assigned Role
+                      </th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
@@ -394,10 +442,11 @@ export function MembersClient({
                         <td className="py-3 pr-4 font-semibold text-slate-900">
                           {m.name}
                         </td>
-                        <td className="py-3 pr-4 text-slate-500">{m.email}</td>
+                        <td className="py-3 pr-4 text-slate-600">{m.email}</td>
                         <td className="py-3">
                           {canManage ? (
                             <select
+                              aria-label={`Assigned role for ${m.name}`}
                               value={m.role}
                               onChange={(e) =>
                                 handleRoleChange(
@@ -405,7 +454,7 @@ export function MembersClient({
                                   e.target.value as Role
                                 )
                               }
-                              className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-semibold text-slate-800 focus:border-indigo-500 focus:bg-white focus:outline-none"
+                              className="min-h-8 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-semibold text-slate-800 focus:border-indigo-500 focus:bg-white"
                             >
                               {ROLES.map((r) => (
                                 <option key={r} value={r}>
@@ -425,47 +474,64 @@ export function MembersClient({
                 </table>
               </div>
             )}
-          </div>
+          </section>
         </div>
 
         {/* Right 4 Cols: Tenant Security Posture + Role Permission Simulator */}
-        <div className="space-y-6 lg:col-span-4">
+        <div className="min-w-0 space-y-6 lg:col-span-4">
           {/* Tenant Security Posture Card */}
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs">
+          <section
+            aria-labelledby="posture-heading"
+            className="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs"
+          >
             <div className="flex items-center justify-between">
-              <h2 className="text-sm font-bold text-slate-900">
+              <h2
+                id="posture-heading"
+                className="text-sm font-bold text-slate-900"
+              >
                 Tenant Security Posture
               </h2>
-              <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-600">
-                <span className="h-2 w-2 rounded-full bg-emerald-500" />
+              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700">
+                <span
+                  className="h-2 w-2 rounded-full bg-emerald-500"
+                  aria-hidden="true"
+                />
                 Isolated
               </span>
             </div>
 
             <div className="mt-4 space-y-3">
               <div className="flex items-start gap-2.5 rounded-xl border border-slate-200 bg-slate-50/60 p-3.5">
-                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+                <CheckCircle2
+                  className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600"
+                  aria-hidden="true"
+                />
                 <div className="text-xs">
                   <p className="font-semibold text-slate-900">
                     PostgreSQL FORCE RLS:{" "}
-                    <span className="text-emerald-600">Active</span>
+                    <span className="text-emerald-700">Active</span>
                   </p>
-                  <p className="mt-0.5 text-[11px] text-slate-500">
+                  <p className="mt-0.5 text-[11px] text-slate-600">
                     Row-Level Security enforced via{" "}
-                    <code className="text-slate-700">veriward_app</code> (Tenant:{" "}
-                    {tenantId.slice(0, 8)}…)
+                    <code className="font-mono text-slate-800">
+                      veriward_app
+                    </code>{" "}
+                    (Tenant: {tenantId.slice(0, 8)}…)
                   </p>
                 </div>
               </div>
 
               <div className="flex items-start gap-2.5 rounded-xl border border-slate-200 bg-slate-50/60 p-3.5">
-                <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+                <ShieldCheck
+                  className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600"
+                  aria-hidden="true"
+                />
                 <div className="text-xs">
                   <p className="font-semibold text-slate-900">
                     OWASP Nonce CSP:{" "}
-                    <span className="text-emerald-600">Enforced</span>
+                    <span className="text-emerald-700">Enforced</span>
                   </p>
-                  <p className="mt-0.5 text-[11px] text-slate-500">
+                  <p className="mt-0.5 text-[11px] text-slate-600">
                     Per-request 16-byte random nonces applied to response
                     headers
                   </p>
@@ -475,22 +541,28 @@ export function MembersClient({
 
             <div className="mt-4 space-y-2 border-t border-slate-100 pt-3 text-xs">
               <div className="flex items-center justify-between">
-                <span className="text-slate-500">Cross-Tenant Access</span>
+                <span className="text-slate-600">Cross-Tenant Access</span>
                 <span className="font-semibold text-slate-900">Blocked</span>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-slate-500">Anti-Escalation Safeguard</span>
-                <span className="font-semibold text-emerald-600">Active</span>
+                <span className="text-slate-600">Anti-Escalation Safeguard</span>
+                <span className="font-semibold text-emerald-700">Active</span>
               </div>
             </div>
-          </div>
+          </section>
 
           {/* One-Click Role Permission Simulator */}
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs">
-            <h2 className="text-sm font-bold text-slate-900">
+          <section
+            aria-labelledby="simulator-heading"
+            className="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs"
+          >
+            <h2
+              id="simulator-heading"
+              className="text-sm font-bold text-slate-900"
+            >
               Role Permission Simulator
             </h2>
-            <p className="mt-1 text-xs text-slate-500">
+            <p className="mt-1 text-xs text-slate-600">
               Dry-run permission &amp; anti-escalation checks against VeriWard
               policy.
             </p>
@@ -499,7 +571,7 @@ export function MembersClient({
               <div>
                 <label
                   htmlFor="sim-role"
-                  className="block text-[11px] font-semibold text-slate-700"
+                  className="block text-xs font-semibold text-slate-700"
                 >
                   Select Role
                 </label>
@@ -507,7 +579,7 @@ export function MembersClient({
                   id="sim-role"
                   value={simRole}
                   onChange={(e) => setSimRole(e.target.value as Role)}
-                  className="mt-1 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-900 focus:border-indigo-500 focus:bg-white focus:outline-none"
+                  className="mt-1 min-h-9 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-900 focus:border-indigo-500 focus:bg-white"
                 >
                   {ROLES.map((r) => (
                     <option key={r} value={r}>
@@ -520,7 +592,7 @@ export function MembersClient({
               <div>
                 <label
                   htmlFor="sim-action"
-                  className="block text-[11px] font-semibold text-slate-700"
+                  className="block text-xs font-semibold text-slate-700"
                 >
                   Select Action
                 </label>
@@ -528,7 +600,7 @@ export function MembersClient({
                   id="sim-action"
                   value={simActionId}
                   onChange={(e) => setSimActionId(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-900 focus:border-indigo-500 focus:bg-white focus:outline-none"
+                  className="mt-1 min-h-9 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-900 focus:border-indigo-500 focus:bg-white"
                 >
                   {SIM_ACTIONS.map((a) => (
                     <option key={a.id} value={a.id}>
@@ -539,16 +611,23 @@ export function MembersClient({
               </div>
 
               <div
+                aria-live="polite"
                 className={`flex items-start gap-2 rounded-xl border p-3 text-xs font-medium ${
                   simResult.allowed
-                    ? "border-emerald-200 bg-emerald-50 text-emerald-800"
-                    : "border-rose-200 bg-rose-50 text-rose-800"
+                    ? "border-emerald-200 bg-emerald-50 text-emerald-900"
+                    : "border-rose-200 bg-rose-50 text-rose-900"
                 }`}
               >
                 {simResult.allowed ? (
-                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+                  <CheckCircle2
+                    className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600"
+                    aria-hidden="true"
+                  />
                 ) : (
-                  <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" />
+                  <ShieldAlert
+                    className="mt-0.5 h-4 w-4 shrink-0 text-rose-600"
+                    aria-hidden="true"
+                  />
                 )}
                 <span>{simResult.message}</span>
               </div>
@@ -556,13 +635,13 @@ export function MembersClient({
               <button
                 type="button"
                 onClick={runSimulation}
-                className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2.5 text-xs font-semibold text-white shadow-xs transition hover:bg-indigo-500"
+                className="inline-flex min-h-10 w-full items-center justify-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2.5 text-xs font-semibold text-white shadow-xs transition hover:bg-indigo-500"
               >
-                <Play className="h-3.5 w-3.5" />
+                <Play className="h-3.5 w-3.5" aria-hidden="true" />
                 Run Simulation
               </button>
             </div>
-          </div>
+          </section>
         </div>
       </div>
     </div>

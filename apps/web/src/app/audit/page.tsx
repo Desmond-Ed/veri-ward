@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { desc } from "drizzle-orm";
 import { redirect } from "next/navigation";
 import {
@@ -11,6 +12,10 @@ import { getServerSession } from "@/lib/auth/session";
 import { AuditClient } from "./AuditClient";
 
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: "SHA-256 Audit Ledger",
+};
 
 export default async function AuditPage() {
   const session = await getServerSession();
@@ -27,11 +32,13 @@ export default async function AuditPage() {
         role={session.role}
         pageTitle="SHA-256 Audit Ledger"
       >
-        <div className="rounded-2xl border border-amber-200 bg-amber-50 p-6 text-sm text-amber-900">
+        <div className="rounded-2xl border border-amber-200 bg-amber-50 p-6 text-sm text-amber-950">
           Your current role (<strong>{session.role}</strong>) does not have{" "}
-          <code className="rounded bg-amber-100 px-1.5 py-0.5">audit:read</code>{" "}
-          permission. Use the <strong>Demo Persona</strong> switcher in the top
-          bar to switch to AUDITOR, ADMIN, or OWNER.
+          <code className="rounded bg-amber-100 px-1.5 py-0.5 font-mono text-xs">
+            audit:read
+          </code>{" "}
+          permission. Use the <strong>Persona</strong> switcher in the top bar
+          to switch to AUDITOR, ADMIN, or OWNER.
         </div>
       </AppShell>
     );

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { desc } from "drizzle-orm";
 import { redirect } from "next/navigation";
 import {
@@ -12,6 +13,10 @@ import { getServerSession } from "@/lib/auth/session";
 import { VendorsClient } from "./VendorsClient";
 
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: "Vendor Compliance Matrix",
+};
 
 export default async function VendorsPage() {
   const session = await getServerSession();

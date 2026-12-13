@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { desc } from "drizzle-orm";
 import { redirect } from "next/navigation";
 import {
@@ -11,6 +12,10 @@ import { getServerSession } from "@/lib/auth/session";
 import { ControlsClient } from "./ControlsClient";
 
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: "Controls & Evidence",
+};
 
 export default async function ControlsPage() {
   const session = await getServerSession();
@@ -38,6 +43,7 @@ export default async function ControlsPage() {
       userName={session.userName}
       userEmail={session.email}
       role={session.role}
+      pageTitle="Controls & Evidence"
     >
       <ControlsClient
         initialControls={controls}

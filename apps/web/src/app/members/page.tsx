@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { asc, eq } from "drizzle-orm";
 import { redirect } from "next/navigation";
 import { organizationMembers, users, withTenantContext } from "@veriward/db";
@@ -7,6 +8,10 @@ import { getServerSession } from "@/lib/auth/session";
 import { MembersClient } from "./MembersClient";
 
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: "RBAC & Tenant Isolation",
+};
 
 export default async function MembersPage() {
   const session = await getServerSession();

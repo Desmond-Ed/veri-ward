@@ -445,7 +445,7 @@ export default async function DashboardPage() {
       <div className="mt-6 grid gap-5 lg:grid-cols-12">
         <section
           aria-labelledby="vendor-queue-heading"
-          className="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs sm:p-6 lg:col-span-8"
+          className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs sm:p-6 lg:col-span-8"
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2

@@ -221,7 +221,7 @@ export default async function HomePage() {
             href={GITHUB_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 font-medium text-slate-300 transition hover:text-emerald-300"
+            className="inline-flex min-h-7 items-center gap-1 font-medium text-slate-300 transition hover:text-emerald-300"
           >
             <span>Desmond-Ed/veri-ward (MIT)</span>
             <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />

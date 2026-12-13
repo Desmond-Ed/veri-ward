@@ -486,7 +486,7 @@ export function VendorsClient({
       )}
 
       {/* Split Layout: Matrix Table + Slide-Over Evidence Drawer */}
-      <div className="grid gap-5 lg:grid-cols-12">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
         <div
           className={`min-w-0 overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-2xs ${
             selectedVendor ? "lg:col-span-7" : "lg:col-span-12"

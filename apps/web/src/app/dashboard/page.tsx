@@ -442,7 +442,7 @@ export default async function DashboardPage() {
       </div>
 
       {/* Bottom Two-Column Section: Urgent Vendor Queue + Recent Audit Activity */}
-      <div className="mt-6 grid gap-5 lg:grid-cols-12">
+      <div className="mt-6 grid grid-cols-1 gap-5 lg:grid-cols-12">
         <section
           aria-labelledby="vendor-queue-heading"
           className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs sm:p-6 lg:col-span-8"

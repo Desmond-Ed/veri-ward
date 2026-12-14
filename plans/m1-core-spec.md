@@ -1,4 +1,4 @@
-# Milestone 1 Core Specification — VeriWard v1.0
+# Milestone 1 Core Specification: VeriWard v1.0
 
 ## 1. Objective
 Scaffold the VeriWard pnpm monorepo (`apps/web`, `packages/db`, `packages/rbac`, `tests/security`), provision a local Postgres 16 + Redis Docker sandbox, freeze the PostgreSQL `FORCE ROW LEVEL SECURITY` schema and SHA-256 audit-chain contracts, and establish a passing Vitest + typecheck baseline so Milestone 2 subagents can implement database isolation and auth/RBAC in parallel.
@@ -393,7 +393,7 @@ Anti-Escalation Guard (`canChangeMemberRole(actorRole, targetCurrentRole, target
   - `rl:auth:email:{sha256(normalizedEmail)}`: max 5 failed attempts per 15 min
   - On breach: return HTTP `429` with `Retry-After` header (seconds remaining).
 
-## 8. Adversarial Breach Test IDs (`tests/security/breach.spec.ts` — Built in M3)
+## 8. Adversarial Breach Test IDs (`tests/security/breach.spec.ts`, Built in M3)
 - `SEC-01` Cross-Tenant IDOR: Tenant A `OWNER` attempts `GET`/`PATCH`/`DELETE` on Tenant B's vendor UUID -> asserts HTTP `403`/`404` and zero Tenant B data returned.
 - `SEC-02` Unscoped RLS Fail-Closed: Direct `SELECT * FROM vendors` as `veriward_app` without `SET LOCAL` -> asserts 0 rows returned despite seeded data in 2 tenants.
 - `SEC-03` RBAC Escalation: `MEMBER` attempts `POST /api/vendors`; `AUDITOR` attempts `DELETE /api/controls/:id`; `ADMIN` attempts promoting self to `OWNER` -> asserts HTTP `403` and `AUTHZ_DENIED` entry appended to `audit_logs`.

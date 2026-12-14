@@ -8,7 +8,7 @@ const APP_URL =
 export const metadata: Metadata = {
   metadataBase: new URL(APP_URL),
   title: {
-    default: "VeriWard — Healthcare Clinic & Vendor Compliance Platform",
+    default: "VeriWard | Healthcare Clinic & Vendor Compliance Platform",
     template: "%s | VeriWard",
   },
   description:
@@ -25,7 +25,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     siteName: "VeriWard",
-    title: "VeriWard — Healthcare Clinic & Vendor Compliance Platform",
+    title: "VeriWard | Healthcare Clinic & Vendor Compliance Platform",
     description:
       "Continuous vendor risk assessment, automated BAA tracking, and cryptographically verified audit trails across multi-tenant healthcare networks.",
     url: APP_URL,
@@ -40,7 +40,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary",
-    title: "VeriWard — Healthcare Clinic & Vendor Compliance Platform",
+    title: "VeriWard | Healthcare Clinic & Vendor Compliance Platform",
     description:
       "Continuous vendor risk assessment, automated BAA tracking, and cryptographically verified audit trails across multi-tenant healthcare networks.",
     images: ["/logo.png"],

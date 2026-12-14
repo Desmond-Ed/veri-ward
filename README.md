@@ -1,4 +1,4 @@
-# VeriWard v1.0 — Multi-Tenant Compliance & Security Engine
+# VeriWard v1.0: Multi-Tenant Compliance & Security Engine
 
 [![CI](https://github.com/Desmond-Ed/veri-ward/actions/workflows/ci.yml/badge.svg)](https://github.com/Desmond-Ed/veri-ward/actions/workflows/ci.yml)
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-Vercel-000000?logo=vercel&logoColor=white)](https://veri-ward.vercel.app)
@@ -47,5 +47,5 @@ pnpm build          # Full Next.js production build
 ```
 
 ## Security Documentation
-- [docs/SECURITY.md](docs/SECURITY.md) — STRIDE & OWASP Top 10 threat model
-- [docs/TRADEOFFS.md](docs/TRADEOFFS.md) — Zero-cost architecture trade-offs
+- [docs/SECURITY.md](docs/SECURITY.md): STRIDE & OWASP Top 10 threat model
+- [docs/TRADEOFFS.md](docs/TRADEOFFS.md): Zero-cost architecture trade-offs

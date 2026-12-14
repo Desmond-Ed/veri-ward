@@ -602,7 +602,7 @@ export function VendorsClient({
                             ? days <= 0
                               ? "Expired"
                               : `${days} days left`
-                            : "—"}
+                            : "-"}
                         </span>
                       </td>
                       <td className="px-4 py-3.5">

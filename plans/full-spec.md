@@ -1,4 +1,4 @@
-# VeriWard v1.0 — Full Master Specification (Milestones 1–4)
+# VeriWard v1.0: Full Master Specification (Milestones 1–4)
 
 > **Purpose:** Single source of truth for building **VeriWard** (`veri-ward`), a security-first, multi-tenant SaaS boilerplate and RBAC compliance engine (reference app: **Clinic & Vendor Compliance Tracker**), on **$0 / no-credit-card infrastructure** using Google Antigravity.
 
@@ -74,7 +74,7 @@ VERIWARD_DEMO_MODE="true"
 
 ---
 
-## 3. Milestone 1 — Database Schema, `FORCE RLS` & Seed Fixtures (`packages/db`)
+## 3. Milestone 1: Database Schema, `FORCE RLS` & Seed Fixtures (`packages/db`)
 
 ### A. SQL Migration (`packages/db/migrations/0001_rls_core.sql`)
 ```sql
@@ -313,7 +313,7 @@ CREATE POLICY tenant_isolation_audit_insert ON audit_logs
 
 ### B. Deterministic Synthetic Seed (`packages/db/src/seed.ts`)
 Seed two completely isolated synthetic clinics (idempotent via `ON CONFLICT DO NOTHING`):
-1. **Tenant A — Meridian Dental Group** (`slug: "meridian-dental"`):
+1. **Tenant A: Meridian Dental Group** (`slug: "meridian-dental"`):
    - Users (dev password: `VeriWard!Demo2026`):
      - `owner@meridian.example` (`OWNER`)
      - `admin@meridian.example` (`ADMIN`)
@@ -321,14 +321,14 @@ Seed two completely isolated synthetic clinics (idempotent via `ON CONFLICT DO N
      - `member@meridian.example` (`MEMBER`)
    - 2 Vendors (e.g., *ClearScan Imaging Cloud* [HIGH, BAA signed], *Apex Billing Systems* [CRITICAL, UNDER_REVIEW]).
    - 3 Compliance Controls (`HIPAA-AC-01`, `SOC2-CC6-01`, `VENDOR-BAA-02`) + 2 Evidence items + valid hash-chained `audit_logs` (`seq = 1..5`).
-2. **Tenant B — Harborview Diagnostics** (`slug: "harborview-dx"`):
+2. **Tenant B: Harborview Diagnostics** (`slug: "harborview-dx"`):
    - Users: `owner@harborview.example` (`OWNER`), `member@harborview.example` (`MEMBER`).
    - 2 Vendors (e.g., *NovaLab LIS* [CRITICAL], *PulseSMS Notify* [MEDIUM]).
    - 2 Compliance Controls + 1 Evidence item + valid hash-chained `audit_logs` (`seq = 1..3`).
 
 ---
 
-## 4. Milestone 2 — Isolation, Cryptographic Audit, RBAC & OWASP Hardening
+## 4. Milestone 2: Isolation, Cryptographic Audit, RBAC & OWASP Hardening
 
 ### A. Transaction Context Wrapper (`packages/db/src/tenant-context.ts`)
 ```ts
@@ -403,7 +403,7 @@ export async function withTenantContext<T>(
 
 ---
 
-## 5. Milestone 3 — API Routes & Domain Contracts (`apps/web/src/app/api/`)
+## 5. Milestone 3: API Routes & Domain Contracts (`apps/web/src/app/api/`)
 
 Every protected route calls `requirePermission(req, permission)`:
 1. Verifies session cookie -> resolves `userId` and `activeTenantId` (401 if unauthenticated).
@@ -430,9 +430,9 @@ Every protected route calls `requirePermission(req, permission)`:
 
 ---
 
-## 6. Milestone 3 — Adversarial Breach Test Suite (`tests/security/breach.spec.ts`)
+## 6. Milestone 3: Adversarial Breach Test Suite (`tests/security/breach.spec.ts`)
 
-Run via `pnpm test:security` against local/CI Postgres 16. Every test must execute real queries/handlers—no mocked DB isolation:
+Run via `pnpm test:security` against local/CI Postgres 16. Every test must execute real queries/handlers, with no mocked DB isolation:
 
 - **`SEC-01` Cross-Tenant IDOR:** Authenticate as Tenant A (`owner@meridian.example`) and attempt `GET`, `PATCH`, and `DELETE` on Tenant B's known vendor UUID. Assert HTTP `404`/`403` and verify Tenant B's row is completely untouched.
 - **`SEC-02` Unscoped RLS Fail-Closed:** Connect directly via `DATABASE_APP_URL` (`veriward_app`) and execute `SELECT * FROM vendors`, `SELECT * FROM compliance_controls`, and `SELECT * FROM audit_logs` **without** calling `set_config`. Assert `0` rows returned for all three tables despite seeded data.
@@ -448,7 +448,7 @@ Run via `pnpm test:security` against local/CI Postgres 16. Every test must execu
 
 ---
 
-## 7. Milestone 4 — Compliance UI, Semgrep Rules, CI/CD & Docs
+## 7. Milestone 4: Compliance UI, Semgrep Rules, CI/CD & Docs
 
 ### A. Compliance Dashboard UI (`apps/web/src/app/`)
 1. **`/login`:** Standard email/password login + **"Instant Demo Persona Switcher"** (shown when `VERIWARD_DEMO_MODE=true`) allowing one-click sign-in as Meridian Dental (`OWNER`, `ADMIN`, `AUDITOR`, `MEMBER`) or Harborview Diagnostics (`OWNER`) so recruiters can verify tenant isolation and RBAC live in 30 seconds.
@@ -498,7 +498,7 @@ Four parallel jobs on every push and PR:
 1. **Milestone 1 (`architect` on `pro`):**
    > Read `plans/full-spec.md` (Sections 1–3) and scaffold Milestone 1: `pnpm-workspace.yaml`, `tsconfig.base.json`, `docker-compose.yml`, `.env.example`, `packages/rbac` (with full matrix, anti-escalation helpers, and unit tests), `packages/db` (`migrations/0001_rls_core.sql`, migration runner, and `seed.ts`), and `apps/web` Next.js scaffold with `GET /api/health`. Run `docker compose up -d`, apply migrations, run seed, and verify `pnpm typecheck && pnpm test` pass.
 
-2. **Milestone 2 (`/swarm` — switch primary `/model` to Claude Sonnet 5.5 first):**
+2. **Milestone 2 (`/swarm`; switch primary `/model` to Claude Sonnet 5.5 first):**
    > Execute Milestone 2 from `plans/full-spec.md` (Section 4) in parallel:
    > 1. Delegate to `db-rls-eng` to implement `packages/db/src/{schema,client,tenant-context,audit}.ts` + Vitest tests proving unscoped RLS returns 0 rows, concurrent advisory-locked SHA-256 chaining works, and `verifyAuditChain()` detects tampering.
    > 2. Delegate to `auth-rbac-eng` to implement session auth, `requirePermission()` with `AUTHZ_DENIED` auditing, Upstash/in-memory brute-force limiter, and nonce CSP `middleware.ts` in `apps/web/src/`.

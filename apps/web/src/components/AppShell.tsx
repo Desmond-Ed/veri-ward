@@ -458,7 +458,7 @@ export function AppShell({
         <footer className="border-t border-slate-200 bg-white px-4 py-3.5 text-xs text-slate-600 sm:px-6 lg:px-8">
           <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2">
             <p>
-              Synthetic clinic &amp; vendor fixtures only — zero real PHI/PII.
+              Synthetic clinic &amp; vendor fixtures only (zero real PHI/PII).
               Enforced by PostgreSQL{" "}
               <code className="font-mono text-[11px] text-slate-800">
                 FORCE RLS

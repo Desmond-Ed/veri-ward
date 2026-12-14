@@ -546,7 +546,7 @@ export function ComplianceWorkspacePreview() {
                   Immutable Audit Ledger (SHA-256)
                 </h2>
                 <p className="text-[11px] text-slate-400">
-                  Append-only event chain for {tenant.fullName} — verify block
+                  Append-only event chain for {tenant.fullName}. Verify block
                   continuity client-side.
                 </p>
               </div>

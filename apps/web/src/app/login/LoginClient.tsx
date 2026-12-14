@@ -307,7 +307,7 @@ export function LoginClient({ demoMode, personas }: LoginClientProps) {
               <div className="mt-5 space-y-5">
                 <div>
                   <h3 className="text-xs font-semibold uppercase tracking-wider text-emerald-300">
-                    Tenant A — Meridian Dental Group
+                    Tenant A: Meridian Dental Group
                   </h3>
                   <div className="mt-2 grid gap-2 sm:grid-cols-2">
                     {meridian.map((p) => {
@@ -342,7 +342,7 @@ export function LoginClient({ demoMode, personas }: LoginClientProps) {
 
                 <div>
                   <h3 className="text-xs font-semibold uppercase tracking-wider text-sky-300">
-                    Tenant B — Harborview Diagnostics
+                    Tenant B: Harborview Diagnostics
                   </h3>
                   <div className="mt-2 grid gap-2 sm:grid-cols-2">
                     {harborview.map((p) => {
@@ -381,7 +381,7 @@ export function LoginClient({ demoMode, personas }: LoginClientProps) {
       </main>
 
       <footer className="border-t border-slate-800/80 px-4 py-4 text-center text-xs text-slate-400 sm:px-6">
-        Synthetic clinic &amp; vendor fixtures only — zero real PHI/PII.
+        Synthetic clinic &amp; vendor fixtures only (zero real PHI/PII).
       </footer>
     </div>
   );

@@ -254,7 +254,7 @@ export default async function HomePage() {
       <footer className="border-t border-slate-800/80 px-4 py-5 text-xs text-slate-400 sm:px-6">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2">
           <p>
-            Synthetic clinic &amp; vendor fixtures only — zero real PHI/PII.
+            Synthetic clinic &amp; vendor fixtures only (zero real PHI/PII).
           </p>
           <a
             href={GITHUB_URL}

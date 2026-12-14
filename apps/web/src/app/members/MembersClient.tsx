@@ -160,7 +160,7 @@ export function MembersClient({
     message: string;
   }>({
     allowed: false,
-    message: "DENIED — Only OWNER may assign the OWNER role",
+    message: "DENIED: Only OWNER may assign the OWNER role",
   });
 
   async function handleRoleChange(userId: string, newRole: Role): Promise<void> {
@@ -193,8 +193,8 @@ export function MembersClient({
       setSimResult({
         allowed: ok,
         message: ok
-          ? `ALLOWED — ${simRole} holds ${action.perm} within tenant boundary`
-          : `DENIED — ${simRole} lacks ${action.perm} (triggers AUTHZ_DENIED audit log)`,
+          ? `ALLOWED: ${simRole} holds ${action.perm} within tenant boundary`
+          : `DENIED: ${simRole} lacks ${action.perm} (triggers AUTHZ_DENIED audit log)`,
       });
     } else {
       const decision = canChangeMemberRole(
@@ -206,8 +206,8 @@ export function MembersClient({
       setSimResult({
         allowed: decision.allowed,
         message: decision.allowed
-          ? `ALLOWED — ${simRole} is authorized for this role transition`
-          : `DENIED — ${decision.reason ?? "Anti-escalation rule violated"}`,
+          ? `ALLOWED: ${simRole} is authorized for this role transition`
+          : `DENIED: ${decision.reason ?? "Anti-escalation rule violated"}`,
       });
     }
   }

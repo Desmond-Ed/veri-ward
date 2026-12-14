@@ -151,9 +151,13 @@ export function AppShell({
     <>
       <div className="flex items-center justify-between gap-2.5 border-b border-slate-800/80 px-5 py-4">
         <Link href="/dashboard" className="flex min-w-0 items-center gap-2.5">
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-emerald-400 to-indigo-500 text-slate-950 shadow-sm">
-            <ShieldCheck className="h-5 w-5" aria-hidden="true" />
-          </div>
+          <img
+            src="/logo.png"
+            alt="VeriWard"
+            width={32}
+            height={32}
+            className="h-8 w-8 shrink-0 object-contain"
+          />
           <div className="min-w-0">
             <p className="text-base font-semibold tracking-tight text-white">
               VeriWard

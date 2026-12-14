@@ -9,7 +9,6 @@ import {
   Eye,
   EyeOff,
   Loader2,
-  ShieldCheck,
   Sparkles,
 } from "lucide-react";
 import type { Role } from "@veriward/rbac";
@@ -168,9 +167,13 @@ export function LoginClient({ demoMode, personas }: LoginClientProps) {
             className="rounded-2xl border border-slate-800 bg-slate-900/75 p-6 sm:p-8"
           >
             <div className="flex items-center gap-2.5">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-emerald-400 to-indigo-500 text-slate-950">
-                <ShieldCheck className="h-5 w-5" aria-hidden="true" />
-              </div>
+              <img
+                src="/logo.png"
+                alt="VeriWard"
+                width={32}
+                height={32}
+                className="h-8 w-8 shrink-0 object-contain"
+              />
               <h1
                 id="signin-heading"
                 className="text-xl font-semibold text-white"

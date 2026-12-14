@@ -8,25 +8,42 @@ const APP_URL =
 export const metadata: Metadata = {
   metadataBase: new URL(APP_URL),
   title: {
-    default: "VeriWard — Clinic & Vendor Compliance Platform",
+    default: "VeriWard — Healthcare Clinic & Vendor Compliance Platform",
     template: "%s | VeriWard",
   },
   description:
-    "Security-first multi-tenant clinic & vendor compliance engine with PostgreSQL FORCE RLS, anti-escalation RBAC, OWASP nonce CSP, and SHA-256 tamper-evident auditing.",
+    "Continuous vendor risk assessment, automated BAA tracking, and cryptographically verified audit trails across multi-tenant healthcare networks.",
   applicationName: "VeriWard",
+  icons: {
+    icon: [
+      { url: "/favicon.svg", type: "image/svg+xml" },
+      { url: "/logo.png", type: "image/png" },
+    ],
+    shortcut: "/favicon.svg",
+    apple: "/logo.png",
+  },
   openGraph: {
     type: "website",
     siteName: "VeriWard",
-    title: "VeriWard — Clinic & Vendor Compliance Platform",
+    title: "VeriWard — Healthcare Clinic & Vendor Compliance Platform",
     description:
-      "Multi-tenant healthcare clinic & vendor compliance tracker featuring PostgreSQL FORCE RLS isolation, anti-escalation RBAC, and a SHA-256 hash-chained audit ledger.",
+      "Continuous vendor risk assessment, automated BAA tracking, and cryptographically verified audit trails across multi-tenant healthcare networks.",
     url: APP_URL,
+    images: [
+      {
+        url: "/logo.png",
+        width: 512,
+        height: 512,
+        alt: "VeriWard Healthcare Compliance Shield",
+      },
+    ],
   },
   twitter: {
     card: "summary",
-    title: "VeriWard — Clinic & Vendor Compliance Platform",
+    title: "VeriWard — Healthcare Clinic & Vendor Compliance Platform",
     description:
-      "Multi-tenant clinic & vendor compliance engine with PostgreSQL FORCE RLS, anti-escalation RBAC, and SHA-256 tamper-evident auditing.",
+      "Continuous vendor risk assessment, automated BAA tracking, and cryptographically verified audit trails across multi-tenant healthcare networks.",
+    images: ["/logo.png"],
   },
 };
 

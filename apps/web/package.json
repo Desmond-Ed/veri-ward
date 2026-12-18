@@ -16,7 +16,7 @@
     "@upstash/redis": "^1.34.5",
     "@veriward/db": "workspace:*",
     "@veriward/rbac": "workspace:*",
-    "lucide-react": "^0.483.0",
+    "lucide-react": "^1.92.0",
     "next": "^15.2.4",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",

@@ -4,7 +4,7 @@
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-Vercel-000000?logo=vercel&logoColor=white)](https://veri-ward.vercel.app)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-Security-first multi-tenant SaaS compliance tracker (**Clinic & Vendor Compliance Tracker**) built on **Next.js 15 App Router**, **PostgreSQL 16 `FORCE ROW LEVEL SECURITY`**, **Drizzle ORM**, **OWASP nonce-based CSP**, and **SHA-256 hash-chained audit logging**.
+Security-first multi-tenant SaaS compliance tracker (**Clinic & Vendor Compliance Tracker**) built on **Next.js 16 App Router**, **PostgreSQL 16 `FORCE ROW LEVEL SECURITY`**, **Drizzle ORM**, **OWASP nonce-based CSP**, and **SHA-256 hash-chained audit logging**.
 
 ## Live Production Demo (60-Second Reviewer Walkthrough)
 
@@ -22,7 +22,7 @@ Security-first multi-tenant SaaS compliance tracker (**Clinic & Vendor Complianc
 | **Zero-Leak Multi-Tenancy** | PostgreSQL `ENABLE` + `FORCE ROW LEVEL SECURITY` via dedicated non-superuser role (`veriward_app`, `NOBYPASSRLS`) and transaction-local `set_config(..., true)` | `SEC-01`, `SEC-02`, Semgrep rules |
 | **Anti-Escalation RBAC** | Server-resolved `HttpOnly` DB sessions, pure-TS permission matrix, last-`OWNER` protection, and `AUTHZ_DENIED` audit logging | `SEC-03` |
 | **Tamper-Evident Audit Ledger** | `REVOKE UPDATE, DELETE, TRUNCATE` + immutability trigger + canonical JSON SHA-256 hash chain (`verifyAuditChain()`) | `SEC-04` |
-| **Browser Defense-in-Depth** | Per-request cryptographic nonce CSP (`script-src 'self' 'nonce-...' 'strict-dynamic'`), HSTS preload, `X-Frame-Options: DENY`, `nosniff` | `SEC-05`, live response headers |
+| **Browser Defense-in-Depth** | Per-request cryptographic nonce CSP (`script-src 'self' 'nonce-...' 'strict-dynamic'`), HSTS preload, `X-Frame-Options: DENY`, `nosniff`, `Permissions-Policy` | `SEC-05`, live response headers |
 
 ## Local Quickstart
 

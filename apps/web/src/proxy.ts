@@ -10,7 +10,7 @@ function generateNonce(): string {
   return btoa(binary);
 }
 
-export function middleware(request: NextRequest): NextResponse {
+export function proxy(request: NextRequest): NextResponse {
   const nonce = generateNonce();
   const isProd = process.env.NODE_ENV === "production";
 
@@ -41,6 +41,10 @@ export function middleware(request: NextRequest): NextResponse {
   response.headers.set("X-Content-Type-Options", "nosniff");
   response.headers.set("X-Frame-Options", "DENY");
   response.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
+  response.headers.set(
+    "Permissions-Policy",
+    "camera=(), microphone=(), geolocation=()"
+  );
 
   if (isProd) {
     response.headers.set(
